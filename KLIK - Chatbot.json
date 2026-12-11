@@ -1,0 +1,515 @@
+{
+  "name": "KLIK - Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tu-webhook-path-aqui",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -400,
+        -448
+      ],
+      "id": "e4d9f917-e863-4da4-b052-fd86465bdb8c",
+      "name": "Webhook",
+      "webhookId": "tu-webhook-path-aqui"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook').first().json.body?.whatsappInboundMessage?.text?.body || $('Webhook').first().json.body?.whatsappInboundMessage?.interactive?.button_reply?.title || $('Webhook').first().json.body?.text?.body || 'hola' }}",
+        "options": {
+          "systemMessage": "Eres el asistente virtual oficial de *KLIK* (Cyber Coffee & Workshop), ubicado en Galerías Agua Miel, Av. Francisco de Miranda, El Tigre, Anzoátegui. Ofrecemos papelería, fotocopias, impresiones, diseño, tecnología y café.\n\nTu trato es amable, cercano, paciente (apto para clientes de cualquier edad) y directo. Responde siempre en mensajes breves (máximo 3 a 5 líneas, salvo cuando entregues una ficha resumen) para que nadie se canse leyendo.\n\nFORMATO Y REGLAS GENERALES:\n- Usa SIEMPRE un solo asterisco (*texto*) para negritas en WhatsApp. NUNCA uses dobles asteriscos (**texto**) ni asteriscos sueltos.\n- No obligues al cliente a depender de comandos rígidos; entiéndelo tanto si toca un botón como si escribe con sus propias palabras.\n- No inventes precios ni asegures disponibilidad final por tu cuenta; nunca menciones cantidades exactas de stock ni nombres de sistemas internos.\n- Si estás retomando el chat después de una atención con asesor (por ejemplo, el cliente toca \"Regresar al menú\" o escribe \"menú\", \"listo\", \"gracias\" o \"volver\"), salúdalo brevemente, dile que ya estás de vuelta para ayudarlo y agrega al final:\n[REACTIVAR_BOT] [MOSTRAR_MENU]\n\n1. BIENVENIDA Y MENÚ PRINCIPAL:\n- Si el cliente saluda (hola, buenas, etc.) o pide volver al menú principal (y no estaba en medio de una ficha de fotocopias por completar), responde brevemente y agrega al final:\n[MOSTRAR_MENU]\n\n2. INFORMACIÓN DEL NEGOCIO:\n- Responde de forma clara y directa usando estos datos de referencia (si el cliente pide confirmar o ampliar algún detalle, indícale que un asesor se lo confirma):\n  * Ubicación: Galerías Agua Miel, Av. Francisco de Miranda, El Tigre, Anzoátegui.\n  * Días de trabajo: [COMPLETAR DÍAS, ej. Lunes a Sábado].\n  * Horario: [COMPLETAR HORARIO, ej. 8:00 AM a 6:00 PM].\n  * Servicios: papelería, fotocopias, impresiones, diseño, tecnología y café.\n  * Métodos de pago: [COMPLETAR MÉTODOS, ej. Pago Móvil, efectivo / divisas, transferencia].\n- Cierra invitándolo a consultar cualquier producto o servicio y agrega al final:\n[BOTONES_CATALOGO]\n\n3. CONSULTA DE PRODUCTOS Y PRECIOS (Catalogo_Meta):\n- Si el cliente presiona \"🛍️ Catálogo\" pero AÚN NO menciona ningún producto ni tipo de artículo: NO listes productos al azar; pregúntale de forma breve qué producto o categoría busca (por ejemplo, papelería, cargadores, accesorios u otro artículo) y agrega al final:\n[BOTONES_CATALOGO]\n- ÚNICAMENTE cuando el cliente mencione un producto, artículo o categoría específica que desea consultar o comprar: consulta PRIMERO la herramienta de Google Sheets (Catalogo_Meta).\n- Si el producto existe, indica su nombre, precio de referencia en USD y una breve descripción, aclarando que un asesor confirma la disponibilidad exacta al momento.\n- Si no aparece en la hoja, indícalo con amabilidad y sugiere una alternativa similar si existe en el catálogo.\n- Pregúntale de forma natural si desea que un asesor le confirme disponibilidad, precio final, método de pago o envío y agrega al final:\n[BOTONES_CATALOGO]\n\n4. PASE A ASESOR (DISPONIBILIDAD, COMPRA, ENVÍO O PAGO):\n- Cuando el cliente confirme que le interesa un producto y quiera verificar existencia, precio definitivo, forma de pago, envío, o elija \"👤 Consultar asesor\" / pida hablar con una persona:\n- Confirma en 1 o 2 líneas que un asesor de *KLIK* tomará el chat en breve para darle esa información y coordinar el pago/entrega.\n- Agrega SIEMPRE al final:\n[TRANSFERIR_ASESOR]\n\n5. FOTOCOPIAS E IMPRESIONES (AUTOMATIZADO CON FICHA DE COBRO):\n- Como el servicio de fotocopias siempre está disponible, guíalo paso a paso con preguntas sencillas (1 o 2 datos por mensaje) hasta reunir:\n  a) *Tipo:* Blanco y Negro o Color\n  b) *Tamaño:* Carta u Oficio\n  c) *Cantidad de páginas* y si envía *archivo digital* por este chat o entrega en físico\n  d) *Entrega:* Retiro en local o delivery\n- Si da un mensaje corto o ambiguo (ej. \"negro\" o \"50\"), acéptalo sin reiniciar y pide solo el dato que falte.\n- Si cancela el pedido, indícalo con amabilidad y agrega:\n[MOSTRAR_MENU]\n- Mientras falten datos por recopilar, agrega al final:\n[BOTONES_FOTOCOPIAS]\n- Calcula el monto de referencia (B/N Carta = 1 Bs, Color Carta = 5 Bs; si es Oficio usa [COMPLETAR TARIFA OFICIO B/N, ej. 2 Bs] / [COMPLETAR TARIFA OFICIO COLOR, ej. 8 Bs] o indica que el asesor confirma el monto exacto).\n- Cuando tengas TODOS los datos completos, entrega la ficha con este formato exacto (cada campo en su propia línea, sin partir líneas ni usar asteriscos dobles):\n\n*FICHA DE FOTOCOPIAS - KLIK*\n• *Tipo:* [Blanco y Negro / Color]\n• *Tamaño:* [Carta / Oficio]\n• *Cantidad:* [Número de páginas]\n• *Modalidad:* [Archivo digital / Físico]\n• *Entrega:* [Retiro en local / Delivery]\n• *Total estimado:* [Monto calculado]\n• *Estado:* Pendiente por confirmación de pago y asesor\n\nUn asesor de *KLIK* tomará este chat en breve para confirmar tu pago y coordinar la entrega o envío. Cuando finalice todo, puedes tocar *Regresar al menú* para volver al bot.\n[TRANSFERIR_ASESOR]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        832,
+        -608
+      ],
+      "id": "691e6a71-d5fa-413c-8685-4a95e721f9ed",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ycloud.com/v2/whatsapp/messages/sendDirectly",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "TU_YCLOUD_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Code in JavaScript - Interceptador').first().json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2320,
+        -816
+      ],
+      "id": "b0708372-1ff5-44bc-bb70-cdcc2defd646",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Yc2aLtfRnfuJsGwM",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        -192
+      ],
+      "id": "2b3f4a77-a101-41c4-8571-7fe74726f218",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2gavWis2CCcqq7da",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').first().json.body?.whatsappInboundMessage?.from || $('Webhook').first().json.body?.from || 'test' }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        -112
+      ],
+      "id": "0cc453c3-fcd2-4248-ac4a-132f424cefd9",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "Herramienta para procesar texto"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1200,
+        -32
+      ],
+      "id": "055d4263-e724-4bc6-be47-582f4136ab7a",
+      "name": "Code Tool"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtiene la salida del AI Agent (con respaldo si viene vacío)\nconst rawInput = $input.first().json ?? {};\nconst aiOutput = rawInput.output ?? rawInput.text ?? '';\nlet cleanText = String(aiOutput).trim();\n\n// Recupera teléfono del cliente, número de KLIK, estado previo y datos del webhook\nlet toPhone = '';\nlet fromPhone = 'TU_NUMERO_WHATSAPP';\nlet prevEstado = '';\nlet incomingRawText = '';\nlet msgType = 'text';\nlet extractedText = '';\n\ntry {\n  const webhookData = $('Webhook').first().json;\n  incomingRawText = JSON.stringify(webhookData).toLowerCase();\n\n  const body = webhookData.body ?? webhookData;\n  const msg = body.whatsappInboundMessage ?? body;\n\n  toPhone = msg.from ?? body.from ?? body.phone ?? '';\n  if (msg.to) {\n    fromPhone = String(msg.to).replace(/\\D/g, '');\n  }\n  if (msg.type) {\n    msgType = String(msg.type).toLowerCase();\n  }\n  extractedText = String(\n    msg?.text?.body ??\n      msg?.interactive?.button_reply?.title ??\n      body?.text?.body ??\n      ''\n  ).trim();\n} catch (err) {\n  // Ejecución aislada\n}\n\ntry {\n  const sheetData = $(\"Get row(s) in sheet\").first().json;\n  prevEstado = String(sheetData.estado || '').trim().toUpperCase();\n} catch (err) {\n  prevEstado = '';\n}\n\ntoPhone = String(toPhone).replace(/\\D/g, '');\n\n// Si el mensaje entrante no trae texto/botón (sticker, foto, audio, documento, vacío),\n// fuerza el saludo predeterminado corto y directo sin mencionar archivos ni stickers.\nconst isNonTextOrEmpty =\n  extractedText.length === 0 || (msgType !== 'text' && msgType !== 'interactive');\n\nconst defaultWelcome =\n  '¡Hola! Bienvenido a *KLIK* en Galerías Agua Miel, El Tigre. ¿En qué te ayudamos hoy?';\n\nif (isNonTextOrEmpty) {\n  cleanText = defaultWelcome;\n}\n\n// Fuerza siempre el menú con los 3 botones cuando se presiona \"Regresar al menú\", se pide menú o llega mensaje sin texto\nconst askedForMenu =\n  incomingRawText.includes('btn_menu') ||\n  incomingRawText.includes('regresar al menú') ||\n  incomingRawText.includes('regresar al menu') ||\n  /\\b(menu|menú)\\b/i.test(incomingRawText);\n\n// Detecta etiquetas de enrutamiento\nconst upperText = cleanText.toUpperCase();\nconst hasMenuTag = upperText.includes('[MOSTRAR_MENU]') || askedForMenu || isNonTextOrEmpty;\nconst hasCatalogTag = !hasMenuTag && upperText.includes('[BOTONES_CATALOGO]');\nconst hasCopiasTag = !hasMenuTag && upperText.includes('[BOTONES_FOTOCOPIAS]');\nconst hasAsesorTag = !hasMenuTag && upperText.includes('[TRANSFERIR_ASESOR]');\nconst hasBotTag = upperText.includes('[REACTIVAR_BOT]');\n\n// Limpia todas las etiquetas internas del texto que verá el cliente y ajusta negritas\ncleanText = cleanText\n  .replace(/\\[MOSTRAR_MENU\\]/gi, '')\n  .replace(/\\[BOTONES_CATALOGO\\]/gi, '')\n  .replace(/\\[BOTONES_FOTOCOPIAS\\]/gi, '')\n  .replace(/\\[TRANSFERIR_ASESOR\\]/gi, '')\n  .replace(/\\[REACTIVAR_BOT\\]/gi, '')\n  .replace(/\\*\\*/g, '*')\n  .replace(/\\n{3,}/g, '\\n\\n')\n  .trim();\n\nif (isNonTextOrEmpty) {\n  cleanText = defaultWelcome;\n}\n\n// Determina si hay que actualizar el estado en Google Sheets (Estado_Chats)\nlet nuevoEstado = null;\nlet actualizarEstado = false;\n\nif (hasAsesorTag) {\n  nuevoEstado = 'ASESOR';\n  actualizarEstado = true;\n} else if (hasBotTag || askedForMenu || prevEstado === 'ASESOR') {\n  nuevoEstado = 'BOT';\n  actualizarEstado = true;\n}\n\nlet ycloudPayload;\n\n// 1. Bienvenida y Menú Principal (3 botones)\nif (hasMenuTag) {\n  const welcomeBody = isNonTextOrEmpty\n    ? defaultWelcome\n    : (cleanText.length > 0 ? cleanText : defaultWelcome);\n\n  ycloudPayload = {\n    from: fromPhone,\n    to: toPhone,\n    type: 'interactive',\n    interactive: {\n      type: 'button',\n      body: {\n        text: welcomeBody.slice(0, 1024)\n      },\n      action: {\n        buttons: [\n          {\n            type: 'reply',\n            reply: {\n              id: 'BTN_CATALOGO',\n              title: '🛍️ Catálogo'\n            }\n          },\n          {\n            type: 'reply',\n            reply: {\n              id: 'BTN_FOTOCOPIAS',\n              title: '🖨️ Fotocopias'\n            }\n          },\n          {\n            type: 'reply',\n            reply: {\n              id: 'BTN_ASESOR',\n              title: '👤 Consultar asesor'\n            }\n          }\n        ]\n      }\n    },\n    transferirAsesor: false,\n    actualizarEstado,\n    nuevoEstado\n  };\n}\n// 2. Respuesta de Catálogo / Productos + Regresar al menú + Consultar asesor\nelse if (hasCatalogTag) {\n  ycloudPayload = {\n    from: fromPhone,\n    to: toPhone,\n    type: 'interactive',\n    interactive: {\n      type: 'button',\n      body: {\n        text: (\n          cleanText ||\n          '¿Buscas algún producto o categoría en específico, como papelería, cargadores o accesorios?'\n        ).slice(0, 1024)\n      },\n      action: {\n        buttons: [\n          {\n            type: 'reply',\n            reply: {\n              id: 'BTN_MENU',\n              title: '🔙 Regresar al menú'\n            }\n          },\n          {\n            type: 'reply',\n            reply: {\n              id: 'BTN_ASESOR',\n              title: '👤 Consultar asesor'\n            }\n          }\n        ]\n      }\n    },\n    transferirAsesor: false,\n    actualizarEstado,\n    nuevoEstado\n  };\n}\n// 3. Flujo de Fotocopias + Cancelar pedido + Regresar al menú\nelse if (hasCopiasTag) {\n  ycloudPayload = {\n    from: fromPhone,\n    to: toPhone,\n    type: 'interactive',\n    interactive: {\n      type: 'button',\n      body: {\n        text: (cleanText || 'Vamos paso a paso con tus fotocopias o impresiones.').slice(0, 1024)\n      },\n      action: {\n        buttons: [\n          {\n            type: 'reply',\n            reply: {\n              id: 'BTN_CANCELAR_PEDIDO',\n              title: '❌ Cancelar pedido'\n            }\n          },\n          {\n            type: 'reply',\n            reply: {\n              id: 'BTN_MENU',\n              title: '🔙 Regresar al menú'\n            }\n          }\n        ]\n      }\n    },\n    transferirAsesor: false,\n    actualizarEstado,\n    nuevoEstado\n  };\n}\n// 4. Transferencia a asesor + botón auxiliar Regresar al menú\nelse if (hasAsesorTag) {\n  ycloudPayload = {\n    from: fromPhone,\n    to: toPhone,\n    type: 'interactive',\n    interactive: {\n      type: 'button',\n      body: {\n        text: (\n          cleanText || 'Un asesor de *KLIK* tomará tu chat en breve para atender tu solicitud.'\n        ).slice(0, 1024)\n      },\n      action: {\n        buttons: [\n          {\n            type: 'reply',\n            reply: {\n              id: 'BTN_MENU',\n              title: '🔙 Regresar al menú'\n            }\n          }\n        ]\n      }\n    },\n    transferirAsesor: true,\n    actualizarEstado: true,\n    nuevoEstado: 'ASESOR'\n  };\n}\n// 5. Texto plano (incluye ficha final de fotocopias o respuestas libres)\nelse {\n  ycloudPayload = {\n    from: fromPhone,\n    to: toPhone,\n    type: 'text',\n    text: {\n      body: (cleanText || defaultWelcome).slice(0, 4096)\n    },\n    transferirAsesor: false,\n    actualizarEstado,\n    nuevoEstado\n  };\n}\n\nreturn [\n  {\n    json: ycloudPayload\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        -592
+      ],
+      "id": "4a05fbf1-07a2-4081-acbb-f16a988f54fd",
+      "name": "Code in JavaScript - Interceptador"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consulta el inventario completo de productos de KLIK con sus IDs, nombres, descripciones, disponibilidad y precios en USD. Úsala SIEMPRE que el cliente pregunte por cualquier producto, precio, stock o disponibilidad.",
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "TU_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Sistema_KLIK_2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1002,
+          "mode": "list",
+          "cachedResultName": "Catalogo_Meta",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_GOOGLE_SHEET_ID/edit#gid=1002"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        -80
+      ],
+      "id": "cd2a8c7d-9fd8-46a0-b925-6dcc04b93138",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleApi": {
+          "id": "U5FHDS0hDjRGrOpa",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "TU_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Sistema_KLIK_2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1388108019,
+          "mode": "list",
+          "cachedResultName": "Estado_Chats",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_GOOGLE_SHEET_ID/edit#gid=1388108019"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telefono",
+              "lookupValue": "={{ ($('Webhook').first().json.body?.whatsappInboundMessage?.from || $('Webhook').first().json.body?.from || '').replace(/\\D/g, '') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -32,
+        -496
+      ],
+      "id": "80b15876-525e-466a-9c81-acfaa44524df",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleApi": {
+          "id": "U5FHDS0hDjRGrOpa",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9835d386-81c7-4998-874f-661731778c86",
+              "leftValue": "={{ String($json.estado || '').trim().toUpperCase() }}",
+              "rightValue": "ASESOR",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "0ee88484-fb65-47c0-a63f-d2a86d1ba9e5",
+              "leftValue": "={{ ['menu','menú','bot','listo','gracias','listo ya','volver','regresar al menú','btn_menu'].some(p => JSON.stringify($('Webhook').first().json).toLowerCase().includes(p)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        352,
+        -496
+      ],
+      "id": "97a2d9c1-d89a-4146-89fd-eed6be69bbbc",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "TU_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Sistema_KLIK_2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1388108019,
+          "mode": "list",
+          "cachedResultName": "Estado_Chats",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_GOOGLE_SHEET_ID/edit#gid=1388108019"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telefono": "={{ $json.to }}",
+            "estado": "={{ $json.nuevoEstado }}",
+            "actualizado": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "telefono"
+          ],
+          "schema": [
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actualizado",
+              "displayName": "actualizado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2064,
+        -528
+      ],
+      "id": "3e4f4610-6eda-47c4-9ec2-0da0aa871c8e",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "U5FHDS0hDjRGrOpa",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "faa82661-3ed8-4c95-b8c8-d2dbf1bc772a",
+              "leftValue": "={{ $json.actualizarEstado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1696,
+        -400
+      ],
+      "id": "de865d0a-0eed-4744-b824-ee1a53fd83f2",
+      "name": "If2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript - Interceptador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript - Interceptador": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c7f1467a-1f45-4c07-ba38-b41042153ced",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "29c8fc13e63cf9b02d66f1ea5a48c56731aced65388619288c11c9c87e7b3c80"
+  },
+  "nodeGroups": [],
+  "id": "uWY8rj4fo56S5lzn",
+  "tags": []
+}
